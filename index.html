@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><!-- build:2026-06-15e -->
+<html lang="es"><!-- build:2026-11-27a -->
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -905,6 +905,7 @@ function loadPublicData() {
     if (!allProps.length) allProps = DEMO_PROPS;
     renderGrids();
     if (allAgents && allAgents.length) renderAgents(allAgents);
+    checkDeepLink();
   }, err => {
     console.warn('DB properties error:', err.code, err.message);
     // On permission error, try unauthenticated read
@@ -925,6 +926,7 @@ function loadDemoData() {
   allProps = DEMO_PROPS;
   renderGrids();
   renderAgents(DEMO_AGENTS);
+  checkDeepLink();
 }
 
 // ── DEMO DATA ──
@@ -1234,13 +1236,15 @@ function filterType(type) {
 }
 
 // ── PROP DETAIL ──
-function openPropDetail(id) {
+function openPropDetail(id, fromHistory) {
   const p = allProps.find(x => x.id === id);
   if (!p) return;
   if (isArchived(p) && !currentUser) {
     showToast('Esta propiedad ya no está disponible.', '');
     return;
   }
+  // Link directo: la URL cambia a ?prop=ID sin recargar la página
+  if (!fromHistory) pushPropUrl(id);
   // Track view count
   try { firebase.database().ref('views/' + id).transaction(v => (v||0)+1); } catch(e){}
   // Build imgs HTML
@@ -1283,8 +1287,9 @@ function openPropDetail(id) {
     + '</div>'
     + mapHtml
     + descHtml
-    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px">'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:4px">'
     +   '<button class="mbg" style="margin-bottom:0;font-size:12px" id="prop-contact-btn">📞 Contactar</button>'
+    +   '<button class="mbo" style="font-size:12px;border-color:var(--gr);color:var(--gr)" id="prop-share-btn">🔗 Compartir</button>'
     +   '<button class="mbo" style="font-size:12px" id="prop-fav-btn">❤ ' + (favs[p.id]?'Guardado':'Guardar') + '</button>'
     +   '<button class="mbo" style="font-size:12px;border-color:#e74c3c;color:#e74c3c" id="prop-pdf-btn">📄 PDF</button>'
     + '</div>'
@@ -1378,6 +1383,8 @@ function openPropDetail(id) {
         openAgentContact(agName, agPhone, p.title, propPhoto);
       }
     };
+    var sb = document.getElementById('prop-share-btn');
+    if(sb) sb.onclick = function(){ shareProp(p.id, p.title); };
     var fb = document.getElementById('prop-fav-btn');
     if(fb) fb.onclick = function(){ toggleFav(null, p.id); };
     var pb = document.getElementById('prop-pdf-btn');
@@ -1457,12 +1464,24 @@ function clearFilters() {
   applyFilters();
 }
 function shareProp(id, title) {
-  const url = window.location.origin + window.location.pathname + '?prop=' + id;
-  navigator.clipboard.writeText(url).then(() => {
-    showToast('✅ Link copiado — pégalo donde quieras compartirlo', 'ok');
-  }).catch(() => {
+  const url = propUrl(id);
+  // Celular: abre el menú nativo (WhatsApp, Messenger, etc.)
+  if (navigator.share) {
+    navigator.share({
+      title: title || 'InmueblesHoy',
+      text: (title ? title + ' — ' : '') + 'Mira esta propiedad en InmueblesHoy',
+      url: url
+    }).catch(function(){});
+    return;
+  }
+  // Compu: copia el link
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('✅ Link copiado — pégalo donde quieras compartirlo', 'ok');
+    }).catch(() => { prompt('Copia este link:', url); });
+  } else {
     prompt('Copia este link:', url);
-  });
+  }
 }
 function openFavs() {
   reloadFavs();
@@ -2622,6 +2641,79 @@ async function exportPropPDF(prop) {
     win.print();
     showToast('Usa "Guardar como PDF" en el dialogo de impresion', 'ok');
   }, 800);
+}
+
+// ══════════════════════════════════════════════════════
+// LINKS DIRECTOS A PROPIEDADES (?prop=ID)
+// El popup sigue igual de rápido, pero la URL cambia para
+// poder compartirla. Botón "atrás" del cel cierra el popup.
+// ══════════════════════════════════════════════════════
+var _propDepth = 0, _deepLinkDone = false, _propWasOpen = false, _closingNav = false;
+function getPropParam() {
+  try { return new URLSearchParams(window.location.search).get('prop') || ''; } catch(e) { return ''; }
+}
+function propUrl(id) {
+  return window.location.origin + window.location.pathname + '?prop=' + encodeURIComponent(id);
+}
+function cleanUrl() {
+  return window.location.pathname + window.location.hash;
+}
+function pushPropUrl(id) {
+  if (getPropParam() === id) return;
+  try {
+    history.pushState({ ihProp: id, ihDepth: _propDepth + 1 }, '', '?prop=' + encodeURIComponent(id));
+    _propDepth++;
+  } catch(e) {}
+}
+function onPropModalClosed() {
+  if (!getPropParam()) { _propDepth = 0; return; }
+  if (_propDepth > 0) {
+    var n = _propDepth;
+    _propDepth = 0;
+    _closingNav = true;
+    history.go(-n);
+  } else {
+    try { history.replaceState(null, '', cleanUrl()); } catch(e) {}
+  }
+}
+window.addEventListener('popstate', function(e) {
+  if (_closingNav) {
+    _closingNav = false;
+    _propDepth = 0;
+    if (getPropParam()) { try { history.replaceState(null, '', cleanUrl()); } catch(err) {} }
+    return;
+  }
+  _propDepth = (e.state && e.state.ihDepth) || 0;
+  var id = getPropParam();
+  if (id && allProps.some(function(x){ return x.id === id; })) {
+    openPropDetail(id, true);
+  } else {
+    var m = document.getElementById('mprop');
+    if (m && m.classList.contains('open')) CM('mprop');
+  }
+});
+(function() {
+  var m = document.getElementById('mprop');
+  if (!m || !window.MutationObserver) return;
+  new MutationObserver(function() {
+    var isOpen = m.classList.contains('open');
+    if (_propWasOpen && !isOpen) onPropModalClosed();
+    _propWasOpen = isOpen;
+  }).observe(m, { attributes: true, attributeFilter: ['class'] });
+})();
+function checkDeepLink() {
+  if (_deepLinkDone) return;
+  var id = getPropParam();
+  if (!id) { _deepLinkDone = true; return; }
+  if (!allProps || !allProps.length) return;
+  _deepLinkDone = true;
+  var p = allProps.find(function(x){ return x.id === id; });
+  if (!p || (isArchived(p) && !currentUser)) {
+    try { history.replaceState(null, '', cleanUrl()); } catch(e) {}
+    showToast('Esta propiedad ya no está disponible.', '');
+    return;
+  }
+  openPropDetail(id, true);
 }
 
 // ── BOOT ── v1780884577
