@@ -2439,26 +2439,31 @@ function removePhoto(i) {
 
 
 async function uploadPendingPhotos() {
-  const toUpload = pendingPhotos.filter(p => p.file !== null);
-  const existing = pendingPhotos.filter(p => p.file === null).map(p => p.url);
-  if (!toUpload.length) return existing;
+  const total = pendingPhotos.filter(p => p.file).length;
+  if (!total) return pendingPhotos.map(p => p.url);
   const bar = document.getElementById('upload-pbar');
   const fill = document.getElementById('upload-pfill');
   bar.style.display = 'block';
   fill.style.width = '0%';
-  const urls = [...existing];
-  for (let i = 0; i < toUpload.length; i++) {
-    try {
-      const url = await uploadToCloudinary(toUpload[i].file, 'properties');
-      urls.push(url);
-    } catch(e) {
-      console.warn('Upload falló, usando base64:', e.message);
-      urls.push(toUpload[i].url); // fallback a base64 local
+  let done = 0, failed = 0;
+  // En el orden en que se acomodaron. La que ya subió queda marcada y no se repite al reintentar.
+  for (const p of pendingPhotos) {
+    if (!p.file) continue;
+    for (let intento = 1; intento <= 2 && p.file; intento++) {
+      try {
+        p.url = await uploadToCloudinary(p.file, 'properties');
+        p.file = null;
+      } catch(e) {
+        console.warn('Falló la subida de foto, intento ' + intento + ':', e.message);
+      }
     }
-    fill.style.width = ((i + 1) / toUpload.length * 100) + '%';
+    if (p.file) failed++;
+    fill.style.width = (++done / total * 100) + '%';
   }
   setTimeout(() => { bar.style.display = 'none'; fill.style.width = '0%'; }, 800);
-  return urls;
+  // Nunca guardar la foto completa en la base de datos: la satura y hace lenta la página
+  if (failed) throw new Error((failed === 1 ? '1 foto no se pudo subir' : failed + ' fotos no se pudieron subir') + '. Revisa tu internet y vuelve a guardar; tus datos siguen aquí.');
+  return pendingPhotos.map(p => p.url);
 }
 async function compressImage(file, maxW, quality) {
   return new Promise((resolve) => {
