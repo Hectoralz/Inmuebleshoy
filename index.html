@@ -283,7 +283,9 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
   .nl{display:none}
   .ftt{grid-template-columns:1fr}
   .sbox{flex-wrap:wrap;padding:10px;gap:6px}
-  .sbox select,.sdiv{display:none}
+  .sdiv{display:none}
+  .sbox select{width:100%;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.3)}
+  .sbox input{flex:1 1 100%;padding:8px 4px}
   .bsr{width:100%;justify-content:center}
   .r2,.r3{grid-template-columns:1fr}
 }
@@ -336,13 +338,16 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
 <section class="hero">
   <h1>¡Hola!</h1>
   <div class="sbox">
-    <select id="ssel">
+    <select id="ssel" aria-label="Tipo de propiedad">
+      <option value="">Todos los tipos</option>
       <option value="Casa">Casa</option>
       <option value="Departamento">Departamento</option>
       <option value="Terreno">Terreno</option>
       <option value="Oficina">Oficina</option>
       <option value="Local comercial">Local comercial</option>
       <option value="Bodega">Bodega</option>
+      <option value="Desarrollo">Desarrollo</option>
+      <option value="Quinta">Quinta</option>
     </select>
     <div class="sdiv"></div>
     <input type="text" id="sinput" placeholder="Ciudad, estado, colonia o desarrollo…" onkeydown="if(event.key==='Enter')doSearch()" oninput="formatPriceInput(this)">
@@ -415,7 +420,7 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
       </div>
     </div>
     <div class="flinks">
-      <div class="fc"><h4>Inmuebles</h4><a href="#" onclick="return false">Casas en venta</a><a href="#" onclick="return false">Departamentos</a><a href="#" onclick="return false">Casas en renta</a><a href="#" onclick="return false">Terrenos</a><a href="#" onclick="return false">Nuevos desarrollos</a></div>
+      <div class="fc"><h4>Inmuebles</h4><a href="#" onclick="OSM('Comprar','','Casa');return false">Casas en venta</a><a href="#" onclick="OSM('','','Departamento');return false">Departamentos</a><a href="#" onclick="OSM('Rentar','','Casa');return false">Casas en renta</a><a href="#" onclick="OSM('','','Terreno');return false">Terrenos</a><a href="#" onclick="OSM('Desarrollos');return false">Nuevos desarrollos</a></div>
       <div class="fc"><h4>Ciudades</h4><a href="#" onclick="qs('Zacatecas');return false">Zacatecas Capital</a><a href="#" onclick="qs('Guadalupe');return false">Guadalupe</a><a href="#" onclick="qs('Calera');return false">Calera</a><a href="#" onclick="qs('Jerez');return false">Jerez</a><a href="#" onclick="qs('Fresnillo');return false">Fresnillo</a></div>
       <div class="fc"><h4>Publicar</h4><a href="#" onclick="OM('mpublish');return false">Publicar propiedad</a><a href="#" onclick="OM('mpublish');return false">Planes para agentes</a><a href="#" onclick="OM('minfo');return false">Desarrolladores</a></div>
       <div class="fc"><h4>Empresa</h4><a href="#" onclick="OM('minfo');return false">Quiénes somos</a><a href="#" onclick="goTo('blog');return false">Blog inmobiliario</a><a href="#" onclick="OM('mcontact');return false">Contacto</a></div>
@@ -653,15 +658,15 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
       </div>
       <div>
         <label style="font-size:11px;font-weight:600;color:var(--g600);display:block;margin-bottom:3px">PRECIO MÍN</label>
-        <input id="f-pmin" type="number" placeholder="0" onchange="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
+        <input id="f-pmin" type="number" placeholder="0" oninput="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
       </div>
       <div>
         <label style="font-size:11px;font-weight:600;color:var(--g600);display:block;margin-bottom:3px">PRECIO MÁX</label>
-        <input id="f-pmax" type="number" placeholder="Sin límite" onchange="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
+        <input id="f-pmax" type="number" placeholder="Sin límite" oninput="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
       </div>
       <div>
         <label style="font-size:11px;font-weight:600;color:var(--g600);display:block;margin-bottom:3px">M² MÍN</label>
-        <input id="f-mmin" type="number" placeholder="0" onchange="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
+        <input id="f-mmin" type="number" placeholder="0" oninput="applyFilters()" style="width:100%;padding:6px;border:1px solid var(--g200);border-radius:6px;font-size:12px;box-sizing:border-box">
       </div>
       <div style="display:flex;align-items:flex-end">
         <button onclick="clearFilters()" style="width:100%;padding:6px;background:var(--g200);border:none;border-radius:6px;font-size:12px;cursor:pointer;color:var(--g600)">Limpiar filtros</button>
@@ -1024,15 +1029,15 @@ function animatePriceCounters() {
   }
   document.querySelectorAll('.pp-count').forEach(el => _priceObserver.observe(el));
 }
-function highlightText(text, query) {
-  if (!query || typeof query !== 'string' || !text) return escHtml(text || '');
-  const esc = escHtml(text);
-  const q = query.trim();
-  if (!q) return esc;
-  try {
-    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-    return esc.replace(re, '<mark style="background:#FFF3B0;color:inherit;border-radius:2px;padding:0 1px">$1</mark>');
-  } catch(e) { return esc; }
+function highlightText(text, terms) {
+  const raw = String(text || '');
+  if (!terms || !terms.length || !raw) return escHtml(raw);
+  const acc = {a:'[aáàäâ]',e:'[eéèëê]',i:'[iíìïî]',o:'[oóòöô]',u:'[uúùüû]',n:'[nñ]'};
+  const pat = terms.map(t => t.replace(/[aeioun]/g, c => acc[c])).join('|');
+  // Cada coincidencia llega como [texto, separador, coincidencia, texto…]
+  return raw.split(new RegExp('(^|[^\\p{L}\\p{N}])(' + pat + ')', 'giu')).map((x, i) =>
+    i % 3 === 2 ? '<mark style="background:#FFF3B0;color:inherit;border-radius:2px;padding:0 1px">' + escHtml(x) + '</mark>' : escHtml(x)
+  ).join('');
 }
 function propCard(p, searchQuery) {
   const bcls = p.type==='renta' ? 'pbadge r' : p.type==='desarrollo' ? 'pbadge d' : 'pbadge v';
@@ -1058,8 +1063,8 @@ function propCard(p, searchQuery) {
       <div class="pt" title="${escAttr(p.title)}">${highlightText(p.title, searchQuery)}</div>
       <div class="ploc"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${highlightText(p.city||'', searchQuery)}</div>
       <div class="pfs">
-        <div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 22V10l9-8 9 8v12"/><path d="M9 22v-7h6v7"/></svg><strong>${p.beds}</strong>&nbsp;rec.</div>
-        <div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M7 4v16M7 8H3a1 1 0 00-1 1v5a1 1 0 001 1h4"/><path d="M21 4v4a2 2 0 01-2 2H7"/><path d="M3 20h18"/></svg><strong>${p.baths}</strong>&nbsp;baños</div>
+        <div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 22V10l9-8 9 8v12"/><path d="M9 22v-7h6v7"/></svg><strong>${p.beds||0}</strong>&nbsp;rec.</div>
+        <div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M7 4v16M7 8H3a1 1 0 00-1 1v5a1 1 0 001 1h4"/><path d="M21 4v4a2 2 0 01-2 2H7"/><path d="M3 20h18"/></svg><strong>${p.baths||0}</strong>&nbsp;baños</div>
         <div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1"/></svg><strong>${p.sqm||p.sqmt||0}</strong>&nbsp;m²</div>
         ${p.parking ? '<div class="pf"><svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8h4a2 2 0 010 4H7z"/></svg><strong>' + p.parking + '</strong>&nbsp;🅿</div>' : ''}
       </div>
@@ -1072,7 +1077,7 @@ function renderAgents(ags) {
       ? `<img src="${escHtml(a.photo)}" alt="${escHtml(a.name)}">`
       : (a.initials || '?');
     const avStyle = a.photo ? '' : ` style="background:${a.bg||'#eee'};color:${a.color||'#333'}"`;
-    const propCount = a.id ? (allProps || []).filter(p => p.agentId === a.id).length : (a.props||0);
+    const propCount = a.id ? (allProps || []).filter(p => p.agentId === a.id && !isArchived(p)).length : (a.props||0);
     const showPropsBtn = a.id && propCount > 0 ? `<button class="bct" style="margin-top:6px;background:var(--dark);color:#fff;border-color:var(--dark)" onclick="showAgentProps('${escAttr(a.id)}','${escAttr(a.name)}')">Ver propiedades</button>` : '';
     return `<div class="acard">
       <div class="aav"${avStyle}>${avInner}</div>
@@ -1157,22 +1162,53 @@ function formatPriceInput(input) {
   input.setSelectionRange(newPos, newPos);
 }
 function doSearch() {
-  const q = document.getElementById('sinput').value.trim() || 'México';
-  OSM(null, q);
+  OSM('', document.getElementById('sinput').value, document.getElementById('ssel').value);
 }
 function qs(city) {
   document.getElementById('sinput').value = city;
-  OSM(null, city);
+  document.getElementById('ssel').value = '';
+  OSM('', city);
 }
+// Texto sin acentos, mayúsculas, emojis ni signos: "Bernárdez" = "bernardez"
+function normTxt(s) {
+  return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function propPrice(p) {
+  return parseFloat(String(p.price || '').replace(/[$,\s]/g, '')) || 0;
+}
+const CAT_WORDS = [
+  ['Casa', /^(casas?|residencias?)$/],
+  ['Departamento', /^(departamentos?|deptos?|depas?|dptos?)$/],
+  ['Terreno', /^(terrenos?|lotes?)$/],
+  ['Oficina', /^oficinas?$/],
+  ['Local comercial', /^(local|locales)$/],
+  ['Bodega', /^bodegas?$/],
+  ['Desarrollo', /^desarrollos?$/],
+  ['Quinta', /^quintas?$/]
+];
+function wordCat(w) {
+  const m = CAT_WORDS.find(c => c[1].test(w));
+  return m ? m[0] : '';
+}
+// Categoría real: ignora mayúsculas ("casa" = "Casa") y si falta la toma del título
+function propCat(p) {
+  const words = normTxt(p.cat || p.title).split(' ');
+  for (const w of words) { const c = wordCat(w); if (c) return c; }
+  return p.cat || '';
+}
+// Dirección de la oficina: varias propiedades la traen por default y no es su ubicación
+const OFFICE_ADDR = 'avenida pedro coronel 101';
+const STOP_WORDS = ['de','del','la','las','el','los','en','y','o','a','con','para','por','comercial','comerciales'];
 // OSM = Open Search Modal
 function showAgentProps(agentId, agentName) {
-  var props = (allProps || []).filter(function(p){ return p.agentId === agentId; });
+  var props = (allProps || []).filter(function(p){ return p.agentId === agentId && !isArchived(p); });
   var el = document.getElementById('magentprops-title');
   if (el) el.textContent = 'Propiedades de ' + agentName;
   var grid = document.getElementById('magentprops-grid');
   if (grid) {
     if (!props.length) {
-      grid.innerHTML = '<p style="text-align:center;color:var(--g600);padding:20px">Sin propiedades asignadas.</p>';
+      grid.innerHTML = '<p style="text-align:center;color:var(--g600);padding:20px">Sin propiedades activas.</p>';
     } else {
       grid.innerHTML = '<div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">' +
         props.map(p => propCard(p)).join('') + '</div>';
@@ -1181,51 +1217,73 @@ function showAgentProps(agentId, agentName) {
   }
   OM('magentprops');
 }
-function OSM(mode, query) {
-  const q = (query || document.getElementById('sinput').value.trim() || '').toLowerCase();
-  const m = mode || document.querySelector('.tab.on')?.textContent.trim() || 'Comprar';
+function OSM(mode, query, cat) {
+  const text = String(query || '').trim();
   let results = allProps.filter(p => !isArchived(p));
-  let isPriceSearch = false;
-  if (q) {
-    // Detect if query looks like a price (digits, commas, dots, $ sign)
-    const cleanQ = q.replace(/[$,\s]/g, '');
-    const qNum = parseFloat(cleanQ);
-    isPriceSearch = !isNaN(qNum) && qNum > 1000 && /^[\d,.$\s]+$/.test(q.trim());
-    if (isPriceSearch) {
-      // Match properties within ±300,000 of the searched price
-      const low = qNum - 300000;
-      const high = qNum + 300000;
-      results = results.filter(p => {
-        const pPrice = parseFloat((p.price||'').replace(/[$,\s]/g,''));
-        return !isNaN(pPrice) && pPrice >= low && pPrice <= high;
-      });
-      // Sort by closest price
-      results.sort((a, b) => {
-        const aP = parseFloat((a.price||'').replace(/[$,\s]/g,''));
-        const bP = parseFloat((b.price||'').replace(/[$,\s]/g,''));
-        return Math.abs(aP - qNum) - Math.abs(bP - qNum);
-      });
-    } else {
-      results = results.filter(p =>
-        (p.title||'').toLowerCase().includes(q) ||
-        (p.city||'').toLowerCase().includes(q) ||
-        (p.cat||'').toLowerCase().includes(q) ||
-        (p.desc||'').toLowerCase().includes(q) ||
-        (p.zone||'').toLowerCase().includes(q) ||
-        (p.price||'').toLowerCase().includes(q) ||
-        (p.address||'').toLowerCase().includes(q)
-      );
+  let terms = [];
+  let op = mode === 'Comprar' ? 'venta' : mode === 'Rentar' ? 'renta' : '';
+  if (mode === 'Desarrollos') results = results.filter(p => p.type === 'desarrollo' || propCat(p) === 'Desarrollo');
+
+  const qNum = parseFloat(text.replace(/[$,\s]/g, ''));
+  if (/^[\d,.$\s]+$/.test(text) && qNum > 1000) {
+    // Precio: ±300,000 en ventas; ±30% en cantidades chicas (rentas)
+    const tol = Math.min(300000, qNum * 0.3);
+    results = results.filter(p => propPrice(p) && Math.abs(propPrice(p) - qNum) <= tol)
+      .sort((a, b) => Math.abs(propPrice(a) - qNum) - Math.abs(propPrice(b) - qNum));
+  } else if (text) {
+    let words = normTxt(text).split(' ').filter(w => w && !STOP_WORDS.includes(w));
+    // "terrenos en venta en Argenta": el tipo y la operación también se pueden escribir
+    const typed = words.map(wordCat).find(Boolean);
+    if (typed) { cat = typed; words = words.filter(w => !wordCat(w)); }
+    const v = words.some(w => /^(ventas?|comprar?)$/.test(w));
+    const r = words.some(w => /^(rentas?|rentar)$/.test(w));
+    if (v !== r) op = v ? 'venta' : 'renta';
+    words = words.filter(w => !/^(ventas?|comprar?|rentas?|rentar)$/.test(w));
+    terms = words.map(w => w.length > 4 ? w.replace(/s$/, '') : w);
+    if (terms.length) {
+      // Deben aparecer todas las palabras; primero las que coinciden en título, colonia o ciudad
+      results = results.map(p => {
+        const main = ' ' + normTxt(p.title) + ' ' + normTxt(p.zone);
+        const city = ' ' + normTxt(p.city);
+        const addr = normTxt(p.address);
+        const rest = ' ' + (addr.startsWith(OFFICE_ADDR) ? '' : addr) + ' ' + normTxt(p.desc);
+        let score = 0;
+        for (const t of terms) {
+          const k = ' ' + t;
+          if (city.startsWith(k)) score += 4;
+          else if (main.includes(k)) score += 3;
+          else if (city.includes(k)) score += 2;
+          else if (!rest.includes(k)) return null;
+        }
+        return { p, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).map(x => x.p);
     }
   }
-  if (mode === 'Comprar') results = results.filter(p => p.type === 'venta');
-  else if (mode === 'Rentar') results = results.filter(p => p.type === 'renta');
-  else if (mode === 'Desarrollos') results = results.filter(p => p.type === 'desarrollo');
+  if (op) results = results.filter(p => p.type === op);
+  const otherTypes = results.length;
+  if (cat) results = results.filter(p => propCat(p) === cat);
+
   _lastSearchResults = results;
-  document.getElementById('ms-title').textContent = q ? `Resultados para "${q}"` : 'Todas las propiedades';
-  document.getElementById('ms-sub').textContent = `${results.length} propiedades · ${m}`;
-  document.getElementById('ms-results').innerHTML = results.length
-    ? results.map(p => propCard(p, !isPriceSearch ? q : '')).join('')
-    : '<p style="color:var(--g400);font-size:13px;padding:20px 0">No se encontraron propiedades.</p>';
+  _lastSearchTerms = terms;
+  ['f-beds','f-baths','f-pmin','f-pmax','f-mmin'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('ms-title').textContent = text ? `Resultados para "${text}"` : 'Propiedades disponibles';
+  const opTxt = op === 'venta' ? 'En venta' : op === 'renta' ? 'En renta' : mode === 'Desarrollos' ? 'Desarrollos' : 'Venta y renta';
+  document.getElementById('ms-sub').textContent = `${results.length} ${results.length === 1 ? 'propiedad' : 'propiedades'} · ${cat || 'Todos los tipos'} · ${opTxt}`;
+  const box = document.getElementById('ms-results');
+  if (results.length) {
+    box.innerHTML = results.map(p => propCard(p, terms)).join('');
+  } else {
+    box.innerHTML = '<p style="color:var(--g400);font-size:13px;padding:20px 0">No se encontraron propiedades' + (cat ? ' de tipo ' + escHtml(cat) : '') + '.</p>';
+    if (cat && otherTypes) {
+      const b = document.createElement('button');
+      b.className = 'bct';
+      b.textContent = `Ver ${otherTypes} de otros tipos`;
+      // Quita del texto la palabra del tipo para que no vuelva a filtrar
+      const clean = text.split(/\s+/).filter(w => !wordCat(normTxt(w))).join(' ');
+      b.onclick = () => OSM(mode, clean, '');
+      box.appendChild(b);
+    }
+  }
   animatePriceCounters();
   OM('msearch');
 }
@@ -1406,6 +1464,7 @@ function openPropDetail(id, fromHistory) {
 let _mapViewOn = false;
 
 let _lastSearchResults = [];
+let _lastSearchTerms = [];
 
 function applyFilters() {
   const beds = parseInt(document.getElementById('f-beds').value) || 0;
@@ -1414,10 +1473,10 @@ function applyFilters() {
   const pmax = parseFloat(document.getElementById('f-pmax').value) || Infinity;
   const mmin = parseFloat(document.getElementById('f-mmin').value) || 0;
   let filtered = _lastSearchResults.filter(p => {
-    const price = parseFloat((p.price||'').replace(/[$,\s]/g,'')) || 0;
+    const price = propPrice(p);
     const pb = parseInt(p.bedrooms||p.beds||0);
     const pbath = parseInt(p.bathrooms||p.baths||0);
-    const pm2 = parseFloat(p.m2||p.area||0);
+    const pm2 = parseFloat(p.sqm||p.sqmt||p.m2||p.area||0);
     if (beds && pb < beds) return false;
     if (baths && pbath < baths) return false;
     if (pmin && price < pmin) return false;
@@ -1427,7 +1486,7 @@ function applyFilters() {
   });
   document.getElementById('ms-sub').textContent = `${filtered.length} propiedades encontradas`;
   document.getElementById('ms-results').innerHTML = filtered.length
-    ? filtered.map(p => propCard(p)).join('')
+    ? filtered.map(p => propCard(p, _lastSearchTerms)).join('')
     : '<p style="color:var(--g400);font-size:13px;padding:20px 0">No hay propiedades con esos filtros.</p>';
   animatePriceCounters();
 }
@@ -1486,7 +1545,7 @@ function shareProp(id, title) {
 function openFavs() {
   reloadFavs();
   const ids = Object.keys(favs).filter(id => favs[id]);
-  const saved = allProps.filter(p => ids.includes(p.id));
+  const saved = allProps.filter(p => ids.includes(p.id) && !isArchived(p));
   const el = document.getElementById('mfavs-results');
   el.innerHTML = saved.length
     ? saved.map(p => propCard(p)).join('')
@@ -1959,7 +2018,7 @@ function editProp(id) {
     document.getElementById('pf-title').value = p.title || '';
     document.getElementById('pf-price').value = p.price || '';
     document.getElementById('pf-type').value = p.type || 'venta';
-    document.getElementById('pf-cat').value = p.cat || 'Casa';
+    document.getElementById('pf-cat').value = propCat(p) || 'Casa';
     document.getElementById('pf-cur').value = p.currency || 'MXN';
     document.getElementById('pf-beds').value = p.beds || 0;
     document.getElementById('pf-baths').value = p.baths || 0;
