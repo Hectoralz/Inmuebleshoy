@@ -240,6 +240,38 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
 .bdg.d{background:#fef5e7;color:#e67e22}
 .pbar{width:100%;height:4px;background:var(--g200);border-radius:2px;overflow:hidden;margin-bottom:8px}
 .pfill{height:100%;background:var(--gr);transition:.3s;width:0}
+/* BOLETÍN */
+.nlbox{background:var(--card-bg);border-radius:20px;width:100%;max-width:800px;max-height:92vh;overflow:auto;position:relative;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#mnews.open .nlbox{animation:idlePopIn .35s ease}
+.nlart{background:#2A343D;position:relative;min-height:430px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.nlph{position:absolute;width:190px;background:#fff;border-radius:12px;padding:7px 7px 10px;box-shadow:0 14px 34px rgba(0,0,0,.45);color:#2A343D;font-size:16px;font-weight:700;text-align:center;transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.nlph img{width:100%;height:150px;object-fit:cover;border-radius:7px;display:block;margin-bottom:8px}
+#mnews.open .nlph:nth-child(1){transform:translate(-58px,-78px) rotate(-9deg)}
+#mnews.open .nlph:nth-child(2){transform:translate(60px,-6px) rotate(7deg)}
+#mnews.open .nlph:nth-child(3){transform:translate(-34px,84px) rotate(-3deg)}
+.nlform{padding:44px 34px 30px;display:flex;flex-direction:column;justify-content:center}
+.nlform h2{font-family:'Titillium Web',sans-serif;font-weight:900;font-size:34px;line-height:1.08;margin-bottom:12px;color:var(--txt);text-wrap:balance}
+.nlform h2 span{color:#16AD5B}
+.nlform p{font-size:15px;color:var(--g600);margin-bottom:20px}
+.nlform .minp{font-size:16px;padding:13px 14px;background:var(--card-bg);color:var(--txt);margin-bottom:10px}
+.nlform .mbg{background:#0F8A47;font-size:16px;padding:14px;margin-bottom:6px}
+.nlform .mbg:hover{background:#0c733b}
+.nlno{background:none;border:none;font-family:inherit;font-size:13px;color:var(--g600);cursor:pointer;padding:9px;text-decoration:underline}
+.nlform small{font-size:12px;color:var(--g600);line-height:1.45;margin-top:8px;display:block}
+.nlhp{position:absolute;left:-9999px}
+@media(max-width:700px){
+  .nlbox{grid-template-columns:1fr;max-width:420px}
+  .nlart{min-height:0;height:172px}
+  .nlph{width:112px;font-size:12px;padding:5px 5px 7px}
+  .nlph img{height:84px;margin-bottom:5px}
+  #mnews.open .nlph:nth-child(1){transform:translate(-92px,4px) rotate(-9deg)}
+  #mnews.open .nlph:nth-child(2){transform:translate(92px,4px) rotate(8deg)}
+  #mnews.open .nlph:nth-child(3){transform:translate(0,-4px) rotate(-1deg)}
+  .nlform{padding:24px 22px 20px}
+  .nlform h2{font-size:28px}
+  #mnews .mclose{color:#fff}
+}
+@media(prefers-reduced-motion:reduce){.nlph{transition:none}#mnews.open .nlbox{animation:none}}
 /* PROP DETAIL MODAL */
 .pdimgs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
 .pdimgs img{width:200px;height:140px;object-fit:cover;border-radius:var(--r);flex-shrink:0}
@@ -423,7 +455,7 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
       <div class="fc"><h4>Inmuebles</h4><a href="#" onclick="OSM('Comprar','','Casa');return false">Casas en venta</a><a href="#" onclick="OSM('','','Departamento');return false">Departamentos</a><a href="#" onclick="OSM('Rentar','','Casa');return false">Casas en renta</a><a href="#" onclick="OSM('','','Terreno');return false">Terrenos</a><a href="#" onclick="OSM('Desarrollos');return false">Nuevos desarrollos</a></div>
       <div class="fc"><h4>Ciudades</h4><a href="#" onclick="qs('Zacatecas');return false">Zacatecas Capital</a><a href="#" onclick="qs('Guadalupe');return false">Guadalupe</a><a href="#" onclick="qs('Calera');return false">Calera</a><a href="#" onclick="qs('Jerez');return false">Jerez</a><a href="#" onclick="qs('Fresnillo');return false">Fresnillo</a></div>
       <div class="fc"><h4>Publicar</h4><a href="#" onclick="OM('mpublish');return false">Publicar propiedad</a><a href="#" onclick="OM('mpublish');return false">Planes para agentes</a><a href="#" onclick="OM('minfo');return false">Desarrolladores</a></div>
-      <div class="fc"><h4>Empresa</h4><a href="#" onclick="OM('minfo');return false">Quiénes somos</a><a href="#" onclick="goTo('blog');return false">Blog inmobiliario</a><a href="#" onclick="OM('mcontact');return false">Contacto</a></div>
+      <div class="fc"><h4>Empresa</h4><a href="#" onclick="OM('minfo');return false">Quiénes somos</a><a href="#" onclick="goTo('blog');return false">Blog inmobiliario</a><a href="#" onclick="OM('mcontact');return false">Contacto</a><a href="#" onclick="openNews();return false">Suscríbete al boletín</a></div>
     </div>
   </div>
   <div class="fbot"><p>© 2025 InmuebleHoy Realty. Todos los derechos reservados.</p><div class="fbotl"><a href="#" onclick="return false">Privacidad</a><a href="#" onclick="return false">Términos</a><a href="#" onclick="return false">Cookies</a></div></div>
@@ -445,6 +477,7 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
       <button class="atab" onclick="showAT('at-archived',this)">📦 Archivadas</button>
       <button class="atab adm-only" onclick="showAT('at-agents',this)">👥 Agentes</button>
       <button class="atab adm-only" onclick="showAT('at-stats',this)">📊 Estadísticas</button>
+      <button class="atab adm-only" onclick="showAT('at-subs',this)">📧 Suscriptores</button>
       <button class="atab" onclick="showAT('at-addprop',this)">➕ Publicar propiedad</button>
       <button class="atab adm-only" onclick="showAT('at-addagent',this)">➕ Crear agente</button>
     </div>
@@ -467,6 +500,11 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
     <!-- ESTADÍSTICAS -->
     <div id="at-stats" class="asec">
       <div class="card"><h3>📊 Propiedades más visitadas</h3><div id="adm-stats-list"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- SUSCRIPTORES -->
+    <div id="at-subs" class="asec">
+      <div class="card"><h3>📧 Suscriptores del boletín</h3><div id="adm-subs-list"><div class="spin"></div></div></div>
     </div>
 
     <!-- FORM PUBLICAR PROPIEDAD -->
@@ -605,6 +643,15 @@ footer{background:#1a2530;color:rgba(255,255,255,.68);padding:52px 20px 0}
     <input class="minp" type="email" id="r-email" placeholder="tu@correo.com">
     <button class="mbg" onclick="doReset()">Enviar enlace</button>
     <button class="mbo" onclick="OM('mlogin')">← Volver al login</button>
+  </div>
+</div>
+
+<!-- BOLETÍN -->
+<div id="mnews" class="moverlay" role="dialog" aria-modal="true" aria-labelledby="nl-title" onclick="overlayClick(event,'mnews')">
+  <div class="nlbox">
+    <button class="mclose" onclick="CM('mnews')" aria-label="Cerrar">×</button>
+    <div class="nlart" id="nl-art" aria-hidden="true"></div>
+    <div class="nlform" id="nl-body"></div>
   </div>
 </div>
 
@@ -1825,6 +1872,7 @@ function showAT(id, btn) {
   if (id === 'at-archived') loadArchivedList();
   if (id === 'at-agents') loadAgentsList();
   if (id === 'at-stats') loadStats();
+  if (id === 'at-subs') loadSubs();
   if (id === 'at-addprop') {
     // If navigating to publish tab (not via editProp), reset edit mode
     if (!window._editingViaButton) {
@@ -2774,6 +2822,124 @@ function checkDeepLink() {
   }
   openPropDetail(id, true);
 }
+
+// ══════════════════════════════════════════════════════
+//  BOLETÍN — ventana de suscripción y lista en el panel
+//  Se guarda en Firebase: subscribers/{id}
+// ══════════════════════════════════════════════════════
+const NEWS_WAIT = 12000;                       // sale a los 12 segundos
+const NEWS_REST = 7 * 24 * 60 * 60 * 1000;     // si la cierran, descansa 7 días
+let _newsTimer = null;
+function newsGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function newsSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+function openNews() {
+  clearTimeout(_newsTimer);
+  // Tres propiedades activas de verdad, con foto y precio de venta
+  const pics = shuffleArr(allProps.filter(p => !isArchived(p) && p.type === 'venta' && p.photos && p.photos[0] && propPrice(p) >= 500000)).slice(0, 3);
+  document.getElementById('nl-art').innerHTML = pics.map(p =>
+    '<div class="nlph"><img src="' + escHtml(String(p.photos[0]).replace('/image/upload/', '/image/upload/c_fill,w_400,h_320,q_auto,f_auto/')) + '" alt="">$' + Math.round(propPrice(p)).toLocaleString('es-MX') + '</div>').join('');
+  document.getElementById('nl-body').innerHTML =
+    '<h2 id="nl-title">Que no te ganen <span>la casa</span></h2>' +
+    '<p>Suscríbete a nuestro boletín y recibe cada semana 3 propiedades destacadas de Zacatecas y Guadalupe.</p>' +
+    '<form onsubmit="saveSub(event)" novalidate>' +
+      '<div id="nl-msg" role="alert"></div>' +
+      '<input class="minp" type="email" id="nl-email" placeholder="tu@correo.com" aria-label="Tu correo electrónico" autocomplete="email" inputmode="email" maxlength="120">' +
+      '<input class="nlhp" type="text" id="nl-web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button class="mbg" id="nl-btn" type="submit">Suscribirme</button>' +
+    '</form>' +
+    '<button class="nlno" onclick="CM(\'mnews\')">Ahora no</button>' +
+    '<small>Es gratis. Al suscribirte aceptas recibir correos de InmueblesHoy Realty y puedes darte de baja cuando quieras.</small>';
+  dismissIdleHelper();
+  newsSet('ih_news_seen', Date.now());
+  OM('mnews');
+}
+function autoNews() {
+  if (currentUser || newsGet('ih_news_ok')) return;
+  if (Date.now() - (Number(newsGet('ih_news_seen')) || 0) < NEWS_REST) return;
+  // No interrumpir si está viendo una propiedad, escribiendo o con las fotos abiertas
+  const a = document.activeElement;
+  const busy = document.querySelector('.moverlay.open,.lightbox.open,.admp.open') || (a && /^(INPUT|SELECT|TEXTAREA|IFRAME)$/.test(a.tagName)) || document.hidden;
+  if (busy) { _newsTimer = setTimeout(autoNews, 5000); return; }
+  openNews();
+}
+async function saveSub(e) {
+  e.preventDefault();
+  const email = document.getElementById('nl-email').value.trim().toLowerCase();
+  const msg = document.getElementById('nl-msg');
+  const btn = document.getElementById('nl-btn');
+  if (!/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
+    msg.innerHTML = '<div class="merr">Revisa tu correo, parece que le falta algo. Ejemplo: tu@correo.com</div>';
+    document.getElementById('nl-email').focus();
+    return;
+  }
+  if (document.getElementById('nl-web').value) { CM('mnews'); return; } // robot de spam
+  msg.innerHTML = '';
+  btn.disabled = true;
+  btn.textContent = 'Guardando…';
+  try {
+    if (!db) throw new Error('sin conexión');
+    await Promise.race([
+      db.ref('subscribers').push({ email: email, createdAt: firebase.database.ServerValue.TIMESTAMP }),
+      new Promise((_, no) => setTimeout(() => no(new Error('tiempo de espera')), 12000))
+    ]);
+    newsSet('ih_news_ok', '1');
+    document.getElementById('nl-body').innerHTML =
+      '<h2 id="nl-title">¡Listo, ya estás <span>dentro!</span></h2>' +
+      '<p>Te vamos a escribir a <strong>' + escHtml(email) + '</strong>. Si no ves nuestro correo, búscalo en spam.</p>' +
+      '<button class="mbg" onclick="CM(\'mnews\')">Seguir viendo propiedades</button>';
+  } catch(err) {
+    console.warn('Boletín:', err.message);
+    msg.innerHTML = '<div class="merr">No pudimos guardar tu correo. Inténtalo otra vez en un momento.</div>';
+    btn.disabled = false;
+    btn.textContent = 'Suscribirme';
+  }
+}
+let _subs = [];
+function loadSubs() {
+  const el = document.getElementById('adm-subs-list');
+  if (!el || !db) return;
+  el.innerHTML = '<div class="spin"></div>';
+  db.ref('subscribers').once('value').then(snap => {
+    // Un renglón por correo aunque se haya suscrito varias veces
+    const by = {};
+    snap.forEach(c => {
+      const v = c.val();
+      if (!v || !v.email) return;
+      const r = by[v.email] = by[v.email] || { email: v.email, createdAt: v.createdAt || 0, ids: [] };
+      r.ids.push(c.key);
+      r.createdAt = Math.min(r.createdAt, v.createdAt || 0);
+    });
+    _subs = Object.values(by).sort((a, b) => b.createdAt - a.createdAt);
+    if (!_subs.length) { el.innerHTML = '<p style="font-size:13px;color:var(--g600)">Aún no hay suscriptores. Aquí van a aparecer los correos que dejen en la página.</p>'; return; }
+    el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><strong>' + _subs.length + (_subs.length === 1 ? ' suscriptor' : ' suscriptores') + '</strong><button class="bsv" onclick="downloadSubs()">Descargar lista para Brevo</button></div>' +
+      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Correo</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody>' +
+      _subs.map((r, i) => '<tr><td style="font-weight:600">' + escHtml(r.email) + '</td><td>' + new Date(r.createdAt).toLocaleDateString('es-MX') + '</td><td><button class="bdel" onclick="deleteSub(' + i + ')">Eliminar</button></td></tr>').join('') +
+      '</tbody></table></div>';
+  }).catch(err => {
+    el.innerHTML = '<div class="merr">No se pudo leer la lista: ' + escHtml(err.message) + '</div>';
+  });
+}
+function downloadSubs() {
+  const rows = ['EMAIL,FECHA'].concat(_subs.map(r => r.email + ',' + new Date(r.createdAt).toISOString().slice(0, 10)));
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.href = url;
+  a.download = 'suscriptores-inmuebleshoy.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function deleteSub(i) {
+  const r = _subs[i];
+  if (!r || !confirm('¿Eliminar "' + r.email + '" de la lista?')) return;
+  try {
+    const upd = {};
+    r.ids.forEach(id => { upd[id] = null; });
+    await db.ref('subscribers').update(upd);
+    showToast('Suscriptor eliminado', 'ok');
+  } catch(err) { showToast('No se pudo eliminar', 'err'); }
+  loadSubs();
+}
+_newsTimer = setTimeout(autoNews, NEWS_WAIT);
 
 // ── BOOT ── v1780884577
 initApp();
